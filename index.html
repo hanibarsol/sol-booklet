@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>המשפחה של סול</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&display=swap">
+<style>
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#fff;color:#43225A;font-family:Rubik,Arial,sans-serif;text-align:center}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3.5vh,30px);padding:20px 16px 28px}
+main[hidden]{display:none}
+.logo{width:min(190px,48vw);height:auto}
+h1{margin:0;font-weight:800;font-size:clamp(1.9rem,8.5vw,3rem);line-height:1.15}
+p{margin:6px 0 0;color:#555;font-size:1.05rem}
+#play{width:min(190px,46vw,38vh);aspect-ratio:1;border:0;border-radius:50%;background:#189E8A;color:#fff;font:800 clamp(3.6rem,18vw,5.6rem)/1 Rubik,Arial,sans-serif;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#play.count{background:#F2A412}
+#play:active{transform:scale(.96)}#play:focus-visible{outline:5px solid #F2A412;outline-offset:5px}
+#play svg{width:52%;height:52%}
+.bar{direction:ltr;width:min(320px,80vw);height:10px;border-radius:9px;background:#e8e6ea;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#189E8A}
+.hands{font-weight:800;color:#3B6BB2;font-size:1.15rem}
+.speed{display:flex;align-items:center;gap:12px}
+.speed button{border:0;border-radius:99px;background:#43225A;color:#fff;font:800 1.15rem Rubik,Arial,sans-serif;min-height:52px;padding:0 20px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.speed button:disabled{background:#c9c5cd}.speed button:focus-visible{outline:4px solid #F2A412;outline-offset:3px}
+#pct{min-width:4.2rem;font-weight:800;font-size:1.35rem;direction:ltr}
+@media (max-height:600px) and (orientation:portrait){#one{gap:10px;padding:12px 16px}#one .logo{width:110px}}
+@media (max-height:480px) and (orientation:landscape){#one{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:8px 48px}#one[hidden]{display:none}#one .logo{width:120px;justify-self:center}#one{padding:8px 16px}#one .logo{width:90px!important}h1{font-size:1.8rem}.speed button{min-height:46px}#play{grid-column:2;grid-row:1/4;width:min(190px,50vh);align-self:center}#one .bar,#err,.speed{grid-column:1/3;justify-self:center}}
+#err{color:#CC3717}
+ul{list-style:none;margin:0;padding:0;width:min(440px,100%)}
+li{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #ddd;text-align:right}
+li b{flex:1;font-size:1.05rem}li a{color:#fff;background:#189E8A;text-decoration:none;font-weight:500;border-radius:99px;padding:10px 13px;white-space:nowrap}li a+a{background:#3B6BB2}
+</style></head><body>
+<main id="one" hidden><img class="logo" src="logo.png" alt="סול, חני בר"><div><h1 id="t"></h1><p id="by"></p></div><div class="hands" id="h"></div>
+<button id="play" aria-label="נגנו"></button><div class="bar"><i id="pos"></i></div><div class="speed"><button id="slow">לאט</button><span id="pct" aria-live="polite"></span><button id="fast">מהר</button></div><div id="err" role="status"></div></main>
+<main id="all" hidden><img class="logo" src="logo.png" alt="סול, חני בר"><h1>היצירות</h1><ul id="list"></ul></main>
+<script>
+var S=[{"t":"אודה לשמחה","by":"לודוויג ואן בטהובן","c":0.35,"b":0.6522},{"t":"נצנץ כוכב קטן","by":"מנגינה צרפתית, מוצרט כתב לה וריאציות","c":0.35,"b":0.6522},{"t":"העולם החדש","by":"אנטונין דבוז׳אק, מתוך הסימפוניה התשיעית","c":0.35,"b":0.9091},{"t":"הקנון","by":"יוהאן פכלבל","c":0.35,"b":0.7143},{"t":"שיר ערש","by":"יוהנס ברהמס","c":0.35,"b":0.7895},{"t":"סימפוניית ההפתעה","by":"יוזף היידן","c":0.35,"b":0.7143},{"t":"קאן קאן","by":"ז׳אק אופנבך","c":0.35,"b":0.625},{"t":"אגם הברבורים","by":"פיוטר איליץ׳ צ׳ייקובסקי","c":0.35,"b":0.7143},{"t":"בהיכל מלך ההרים","by":"אדוורד גריג","c":0.35,"b":0.6522},{"t":"פור אליס","by":"לודוויג ואן בטהובן","c":0.35,"b":0.6522},{"t":"מינואט בסול","by":"כריסטיאן פצולד, מהמחברת של אנה מגדלנה באך","c":0.35,"b":0.6},{"t":"האביב","by":"אנטוניו ויוולדי, מתוך ארבע העונות","c":0.35,"b":0.4348},{"t":"מוזיקת לילה זעירה","by":"וולפגנג אמדאוס מוצרט","c":0.35,"b":0.5357},{"t":"המארש הטורקי","by":"וולפגנג אמדאוס מוצרט","c":0.35,"b":0.3947},{"t":"סימפוניה מספר 40","by":"וולפגנג אמדאוס מוצרט","c":0.35,"b":0.3947},{"t":"הסימפוניה החמישית","by":"לודוויג ואן בטהובן","c":0.35,"b":0.5},{"t":"הדנובה הכחולה","by":"יוהאן שטראוס הבן","c":0.35,"b":0.4348},{"t":"וילהלם טל","by":"ג׳ואקינו רוסיני","c":0.35,"b":0.4167},{"t":"הבה נרימה","by":"גיאורג פרידריך הנדל, מתוך יהודה המכבי","c":0.35,"b":0.6},{"t":"בוקר","by":"אדוורד גריג, מתוך פר גינט","c":0.35,"b":1.2},{"t":"המולדאו","by":"בדז׳יך סמטנה","c":0.35,"b":1},{"t":"גרינסליבס","by":"מנגינה אנגלית עתיקה","c":0.35,"b":0.5556},{"t":"ג׳ימנופדי מספר 1","by":"אריק סאטי","c":0.35,"b":0.75},{"t":"לה דונה א מובילה","by":"ג׳וזפה ורדי, מתוך ריגולטו","c":0.35,"b":0.4348},{"t":"שיר הטוריאדור","by":"ז׳ורז׳ ביזה, מתוך כרמן","c":0.35,"b":0.375},{"t":"הומורסקה","by":"אנטונין דבוז׳אק","c":0.35,"b":0.4762},{"t":"מנגינת האירוויזיון","by":"מארק־אנטואן שרפנטייה","c":0.35,"b":0.6},{"t":"ואלס","by":"יוהנס ברהמס","c":0.35,"b":0.6522},{"t":"שיר צרפתי עתיק","by":"פיוטר איליץ׳ צ׳ייקובסקי","c":0.35,"b":0.8333},{"t":"מארש רדצקי","by":"יוהאן שטראוס האב","c":0.35,"b":0.5556}];
+var m=/^\?(\d+)(b?)/.exec(location.search),s=m&&S[m[1]-1],$=function(i){return document.getElementById(i)};
+if(!s){$('all').hidden=false;$('list').innerHTML=S.map(function(x,i){return'<li><b>'+x.t+'</b><a href="?'+(i+1)+'">יד ימין</a><a href="?'+(i+1)+'b">שתי ידיים</a></li>'}).join('')}
+else{
+ $('one').hidden=false;$('t').textContent=document.title=s.t;$('by').textContent=s.by;$('h').textContent=m[2]?'שתי ידיים':'יד ימין';
+ var P='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>',Z='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>';
+ var a=new Audio(m[1]+m[2]+'.mp3'),b=$('play'),now='';a.preload='auto';
+ function show(k){if(k===now)return;now=k;b.className=/\d/.test(k)?'count':'';b.innerHTML=k==='play'?P:k==='stop'?Z:k;b.setAttribute('aria-label',k==='play'?'נגנו':'עצרו')}
+ function tick(){if(a.paused){show('play');return}if(a.duration-a.currentTime<.1){a.pause();a.onended();return}var n=Math.floor((a.currentTime-s.c)/s.b)+1;show(n<1?'stop':n<=4?''+n:'stop');$('pos').style.width=(a.duration?a.currentTime/a.duration*100:0)+'%';requestAnimationFrame(tick)}
+ // every press starts from the four clicks
+ b.onclick=function(){if(!a.paused){a.pause();show('play');return}$('err').textContent='';if(a.currentTime>0)a.currentTime=0;a.play().then(tick,function(){show('play');$('err').textContent='הצליל לא נטען. בדקו את החיבור לאינטרנט ונסו שוב.'})};
+ var v=100;function speed(d){v=Math.max(40,Math.min(160,v+d));a.preservesPitch=a.webkitPreservesPitch=true;a.defaultPlaybackRate=a.playbackRate=v/100;$('pct').textContent=v+'%';$('slow').disabled=v<=40;$('fast').disabled=v>=160}
+ $('slow').onclick=function(){speed(-10)};$('fast').onclick=function(){speed(10)};speed(0);
+ a.onended=function(){show('play');$('pos').style.width=0};show('play')}
+</script></body></html>
