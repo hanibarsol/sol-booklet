@@ -92,7 +92,7 @@ for(let m=lo;m<=hi;m++){const w=W.includes(m%12),b=document.createElement('butto
 function pan(m){const kb=$('kb'),k=K[m];if(!kb||!k)return;const W=$('piano').clientWidth,Wi=kb.clientWidth;if(Wi<=W+1){kb.style.transform='';return}
  const x=k.offsetLeft+k.offsetWidth/2;kb.style.transform='translateX('+Math.max(W-Wi,Math.min(0,W/2-x))+'px)'}
 // ---------- lesson ----------
-// stage: 0 listen, 1 repeat with the red key, 2 repeat by reading, 3 section finished
+// stage: 0 listen, 1 repeat with the red key, 2 repeat by reading, 3 section finished, 4 stopped and quiet
 let seg=0,stage=0,pos=0,miss=0,timers=[],done=[],hintT;
 function setup(s){S=s;L=s.lines;N=L.length;seg=ln=stage=pos=0;done=Array(N+1).fill(false);document.title=s.t+', תרגול';$('ti').textContent=s.t;$('by').textContent=s.by;$('top').textContent='';
 for(let i=0;i<=N;i++){const c=document.createElement('button');c.className='chip'+(i===N?' all':'');c.textContent=i===N?'הכול':i+1;c.setAttribute('aria-label',i===N?'כל היצירה':'קטע '+(i+1));c.onclick=()=>begin(i);$('top').appendChild(c)}
@@ -114,19 +114,22 @@ function focus(j){if(!paged)return;let r=0;while(r<V.r.length-1&&j>=V.r[r][2]){j
 addEventListener('resize',()=>{if(!S)return;const c=heads().map(h=>h.getAttribute('class'));draw();heads().forEach((h,i)=>h.setAttribute('class',c[i]||'n'));focus(Math.max(0,c.findIndex(x=>/due|snd/.test(x||''))));if(stage===1||stage===2)due()});
 function chips(){[...$('top').children].forEach((c,i)=>{c.classList.toggle('cur',i===seg);c.classList.toggle('done',done[i])})}
 function begin(i){stop();seg=i;ln=0;chips();$('next').hidden=true;$('again').hidden=false;draw();listen()}
-function listen(){stop();stage=0;$('next').hidden=true;heads().forEach(h=>h.classList.remove('hit'));say('הקשיבו');
+// while the tune plays the listen button becomes a stop button; stopping leaves the page quiet (stage 4) until the child asks to listen or touches a key
+function lbtn(on){const b=$('again');b.innerHTML=on?'<svg viewBox="0 0 10 10" width="14" height="14" aria-hidden="true" style="vertical-align:-1px;margin-left:8px"><rect width="10" height="10" rx="1.5" fill="currentColor"/></svg>עצירה':'לשמוע שוב';b.onclick=on?halt:listen}
+function halt(){stop();if(ac){const t=ac.currentTime;live.forEach(g=>{g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.03)});live=[]}stage=4;lbtn(false);say('');heads().forEach(h=>h.classList.remove('hit'));ln=0;if(whole())draw()}
+function listen(){stop();stage=0;lbtn(true);$('next').hidden=true;heads().forEach(h=>h.classList.remove('hit'));say('הקשיבו');
  if(whole())ln=0,draw();let t=500;const parts=whole()?L.map((_,i)=>i):[seg];
  parts.forEach(p=>{const l=L[p];if(whole())at(t-60,()=>{ln=p;draw()});
   l.ns.forEach((n,i)=>{const a=t+n.t*S.six*1000,d=n.d*S.six*1000;at(a,()=>{focus(i);heads().forEach((h,j)=>h.classList.toggle('snd',j===i));if(n.tied)return;tone(n.m,(n.l||n.d)*S.six*1.05);pan(n.m);K[n.m].classList.add('dn');at(Math.min(d*.8,600),()=>K[n.m].classList.remove('dn'))})});
   t+=l.len*S.six*1000});
  at(t+250,()=>{ln=0;if(whole())draw();turn(whole()?2:1)})}
-function turn(s){stop();stage=s;pos=0;miss=0;heads().forEach(h=>h.classList.remove('hit'));
+function turn(s){stop();stage=s;lbtn(false);pos=0;miss=0;heads().forEach(h=>h.classList.remove('hit'));
  say(s===1?'תורכם! נגנו את הקליד האדום':whole()?'ועכשיו את כל היצירה':'עכשיו לבד. איזה תו מהבהב?');due()}
 function due(){clearTimeout(hintT);const ns=cur().ns;while(pos<ns.length&&ns[pos].tied){heads()[pos].classList.add('hit');pos++}
  if(pos>=ns.length)return fin();focus(pos);heads().forEach((h,j)=>h.classList.toggle('due',j===pos));
  const m=ns[pos].m;pan(m);if(stage===1)K[m].classList.add('due');else hintT=setTimeout(()=>K[m].classList.add('due'),6000)}
 function press(m){
- if(stage===0){stop();turn(whole()?2:1)} // an eager touch during the demonstration counts
+ if(stage===0||stage===4){stop();turn(whole()?2:1)} // an eager touch during the demonstration, or after it was stopped, starts the child's turn
  tone(m);if(stage===3)return;const n=cur().ns[pos];if(!n)return;
  if(m!==n.m){if(stage===2&&++miss>=2)K[n.m].classList.add('due');return}
  miss=0;const k=K[m];k.classList.remove('due');k.classList.add('hit');setTimeout(()=>k.classList.remove('hit'),280);
@@ -136,7 +139,7 @@ function fin(){const s=stage;
  stage=3;if(s===1){say('יפה!');at(1100,()=>turn(2));return}
  done[seg]=true;chips();if(whole()){at(900,()=>{$('end').hidden=false});return}
  say('כל הכבוד!');$('next').textContent=seg<N-1?'לקטע הבא':'לכל היצירה';$('next').hidden=false}
-$('again').onclick=listen;$('next').onclick=()=>begin(seg+1);
+lbtn(false);$('next').onclick=()=>begin(seg+1);
 $('re').onclick=()=>{$('end').hidden=true;begin(N)};
 $('go').onclick=async()=>{if(!S)return;const p=open();$('start').hidden=true;draw();chips();await p;begin(0)};
 const num=+((location.search+location.hash).match(/[0-9]+/)||[0])[0];window.SONG=setup;
